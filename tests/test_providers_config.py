@@ -128,3 +128,20 @@ def test_set_auth_with_both_options(setup_config_test):
     assert "\nBasicAuth PROXY_USERNAME PROXY_PASSWORD\n" not in result
     assert "sudo ufw allow from 192.168.1.1 to any port 22 proto tcp" in result
     assert "Allow 127.0.0.1\nAllow 192.168.1.1" in result 
+
+def test_set_auth_applies_tinyproxy_settings(setup_config_test):
+    """Test tinyproxy tuning values from settings are written into the config"""
+    original = settings.config["tinyproxy"]
+    settings.config["tinyproxy"] = {"max_clients": 500, "timeout": 120, "log_level": "Warning"}
+    settings.config["no_auth"] = False
+    settings.config["only_host_ip"] = False
+    try:
+        with patch("builtins.open", mock_open(read_data=MOCK_USER_DATA)):
+            result = set_auth("u", "p")
+    finally:
+        settings.config["tinyproxy"] = original
+
+    assert "\nMaxClients 500\n" in result
+    assert "\nTimeout 120\n" in result
+    assert "\nLogLevel Warning\n" in result
+    assert "MaxClients 100" not in result

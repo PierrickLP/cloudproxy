@@ -120,6 +120,13 @@ config["age_limit"] = int(os.environ.get('AGE_LIMIT', 0))
 config["no_auth"] = config["auth"]["username"] == "changeme" and config["auth"]["password"] == "changeme"
 config["only_host_ip"] = os.environ.get("ONLY_HOST_IP", False)
 
+# Set tinyproxy configuration
+config["tinyproxy"] = {
+    "max_clients": int(os.environ.get("TINYPROXY_MAX_CLIENTS", 100)),
+    "timeout": int(os.environ.get("TINYPROXY_TIMEOUT", 600)),
+    "log_level": os.environ.get("TINYPROXY_LOG_LEVEL", "Info"),
+}
+
 # Set rolling deployment configuration
 config["rolling_deployment"]["enabled"] = os.environ.get("ROLLING_DEPLOYMENT", "False") == "True"
 config["rolling_deployment"]["min_available"] = int(os.environ.get("ROLLING_MIN_AVAILABLE", 3))

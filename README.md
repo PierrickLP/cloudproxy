@@ -153,6 +153,9 @@ CloudProxy requires authentication configuration for the proxy servers:
 
 ##### Optional Settings
 - `AGE_LIMIT` - Proxy age limit in seconds (0 = disabled, default: disabled)
+- `TINYPROXY_MAX_CLIENTS` - Max concurrent connections per proxy (default: 100)
+- `TINYPROXY_TIMEOUT` - Idle connection timeout in seconds (default: 600)
+- `TINYPROXY_LOG_LEVEL` - Tinyproxy log level: Critical, Error, Warning, Notice, Connect, Info (default: Info)
 
 See individual [provider documentation](docs/) for provider-specific environment variables.
 

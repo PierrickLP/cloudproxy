@@ -1,4 +1,5 @@
 import os
+import re
 import requests
 from cloudproxy.providers import settings
 
@@ -29,5 +30,11 @@ def set_auth(username, password):
     else:
         # When ONLY_HOST_IP is False, allow connections from any IP
         filedata = filedata.replace("Allow 127.0.0.1", "Allow 0.0.0.0/0")
+
+    # Apply tinyproxy tuning from settings
+    tinyproxy = settings.config["tinyproxy"]
+    filedata = re.sub(r"^MaxClients .*$", f"MaxClients {tinyproxy['max_clients']}", filedata, flags=re.MULTILINE)
+    filedata = re.sub(r"^Timeout .*$", f"Timeout {tinyproxy['timeout']}", filedata, flags=re.MULTILINE)
+    filedata = re.sub(r"^LogLevel .*$", f"LogLevel {tinyproxy['log_level']}", filedata, flags=re.MULTILINE)
 
     return filedata
