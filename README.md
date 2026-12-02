@@ -156,6 +156,7 @@ CloudProxy requires authentication configuration for the proxy servers:
 - `TINYPROXY_MAX_CLIENTS` - Max concurrent connections per proxy (default: 100)
 - `TINYPROXY_TIMEOUT` - Idle connection timeout in seconds (default: 600)
 - `TINYPROXY_LOG_LEVEL` - Tinyproxy log level: Critical, Error, Warning, Notice, Connect, Info (default: Info)
+- `TINYPROXY_CONNECT_PORTS` - Space separated ports allowed for HTTPS (CONNECT) requests, e.g. `443 563 8081`; all ports if empty (default: `443 563`). Only applied to proxies created afterwards
 
 See individual [provider documentation](docs/) for provider-specific environment variables.
 

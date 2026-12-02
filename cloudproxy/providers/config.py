@@ -36,5 +36,8 @@ def set_auth(username, password):
     filedata = re.sub(r"^MaxClients .*$", f"MaxClients {tinyproxy['max_clients']}", filedata, flags=re.MULTILINE)
     filedata = re.sub(r"^Timeout .*$", f"Timeout {tinyproxy['timeout']}", filedata, flags=re.MULTILINE)
     filedata = re.sub(r"^LogLevel .*$", f"LogLevel {tinyproxy['log_level']}", filedata, flags=re.MULTILINE)
+    # Replace the ConnectPort block: tinyproxy allows all ports when there is no ConnectPort line
+    connect_ports = "".join(f"ConnectPort {port}\n" for port in tinyproxy["connect_ports"])
+    filedata = re.sub(r"(?:^ConnectPort .*\n)+", connect_ports, filedata, count=1, flags=re.MULTILINE)
 
     return filedata

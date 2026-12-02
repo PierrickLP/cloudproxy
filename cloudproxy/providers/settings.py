@@ -125,6 +125,8 @@ config["tinyproxy"] = {
     "max_clients": int(os.environ.get("TINYPROXY_MAX_CLIENTS", 100)),
     "timeout": int(os.environ.get("TINYPROXY_TIMEOUT", 600)),
     "log_level": os.environ.get("TINYPROXY_LOG_LEVEL", "Info"),
+    # Ports allowed for CONNECT requests (space separated), all ports if empty
+    "connect_ports": os.environ.get("TINYPROXY_CONNECT_PORTS", "443 563").split(),
 }
 
 # Set rolling deployment configuration

@@ -132,7 +132,7 @@ def test_set_auth_with_both_options(setup_config_test):
 def test_set_auth_applies_tinyproxy_settings(setup_config_test):
     """Test tinyproxy tuning values from settings are written into the config"""
     original = settings.config["tinyproxy"]
-    settings.config["tinyproxy"] = {"max_clients": 500, "timeout": 120, "log_level": "Warning"}
+    settings.config["tinyproxy"] = {"max_clients": 500, "timeout": 120, "log_level": "Warning", "connect_ports": ["443"]}
     settings.config["no_auth"] = False
     settings.config["only_host_ip"] = False
     try:
@@ -145,3 +145,27 @@ def test_set_auth_applies_tinyproxy_settings(setup_config_test):
     assert "\nTimeout 120\n" in result
     assert "\nLogLevel Warning\n" in result
     assert "MaxClients 100" not in result
+
+
+@pytest.mark.parametrize(
+    "connect_ports, expected",
+    [
+        (["443", "563"], "ConnectPort 443\nConnectPort 563\nEOL"),
+        (["443", "563", "8081"], "ConnectPort 443\nConnectPort 563\nConnectPort 8081\nEOL"),
+        ([], "\nEOL"),  # no ConnectPort line: all ports allowed
+    ],
+)
+def test_set_auth_applies_tinyproxy_connect_ports(setup_config_test, connect_ports, expected):
+    """Test the ConnectPort lines are replaced by the configured ports"""
+    original = settings.config["tinyproxy"]
+    settings.config["tinyproxy"] = {**original, "connect_ports": connect_ports}
+    settings.config["no_auth"] = False
+    settings.config["only_host_ip"] = False
+    try:
+        with patch("builtins.open", mock_open(read_data=MOCK_USER_DATA)):
+            result = set_auth("u", "p")
+    finally:
+        settings.config["tinyproxy"] = original
+
+    assert expected in result
+    assert result.count("ConnectPort") == len(connect_ports)
